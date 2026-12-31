@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repository root - alleclerc-del</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.4rem; }
+    li { margin: .3rem 0; }
+    .dir::before { content: "📁 "; }
+    .file::before { content: "📄 "; }
+    .error { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>Repository root contents</h1>
+  <ul id="liste">Loading…</ul>
+
+  <script>
+    // --- Adjust if needed ---
+    const USER   = "alleclerc-del";
+    const REPO   = "alleclerc-del.github.io";
+    const BRANCH = "main";
+    // ---------------------------
+
+    const api = `https://api.github.com/repos/${USER}/${REPO}/contents/?ref=${BRANCH}`;
+
+    fetch(api)
+      .then(r => {
+        if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 404 ? " : repository not found or private" : ""));
+        return r.json();
+      })
+      .then(items => {
+        // Directories first, then files, alphabetical order
+        items.sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name)
+                              : a.type === "dir" ? -1 : 1));
+        document.getElementById("liste").innerHTML = items.map(i =>
+          `<li class="${i.type}"><a href="${i.html_url}" target="_blank" rel="noopener">${i.name}</a></li>`
+        ).join("");
+      })
+      .catch(e => {
+        document.getElementById("liste").innerHTML =
+          `<li class="error">Error: ${e.message}</li>`;
+      });
+  </script>
+</body>
+</html>
